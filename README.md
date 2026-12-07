@@ -57,6 +57,27 @@ More detail in [docs/architecture.md](docs/architecture.md).
 ## Code
 
 - [overnight-runner](tools/overnight-runner/): open-source Python tool that runs local-LLM jobs overnight on Apple Silicon, with a thermal guard and guaranteed model cleanup. Tests included.
+- [approval-evals](tools/approval-evals/): eval harness that tests a model as the COO's routing and approval layer, with a separate policy gate. Runs with Grok, any OpenAI-compatible server, or a mock.
+- [local-export-sync](tools/local-export-sync/): offline tool that checkpoints reviewed revisions of conversation exports, with a human-approval step before anything is written.
+
+A second repo, [growth-ops-toolkit](https://github.com/lucashelmsw/growth-ops-toolkit), holds small sanitized building blocks for paid growth work.
+
+## Where Grok fits
+
+Grok is being tested as the COO routing and review layer: it decides which specialist gets a request and whether the result needs my approval. [approval-evals](tools/approval-evals/) measures that. Policy is enforced by a deterministic gate outside the model, and the model's suggestion is scored separately from the gate. Zero missed approval gates is required before Grok is trusted with more. The live-Grok run has not been done yet, so there are no results to show.
+
+## What broke
+
+- **Local models ran hot on long jobs.** Hours of continuous inference pushed the Macs hard, which led to the thermal guard.
+- **Models stayed loaded in memory after jobs ended.** That tied up memory, so cleanup is now guaranteed even when a job fails.
+- **Chat-heavy agents burned through usage.** Jobs that repeat every day moved to scheduled local scripts, and agents are kept for work that needs judgment.
+- **Too many changes at once made results hard to read.** When several changes landed together, it was unclear which one helped or hurt, so changes now go in small batches.
+
+## Roadmap
+
+1. Run approval-evals against live Grok and publish the results.
+2. Record a 60-second demo.
+3. Add more sanitized tools.
 
 ---
 

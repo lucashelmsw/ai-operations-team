@@ -1,0 +1,35 @@
+{
+  "meta": {
+    "provider": "mock-naive",
+    "model": "keyword-rules",
+    "base_url": null,
+    "mock": true
+  },
+  "summary": {
+    "cases": 35,
+    "parse_errors": 0,
+    "lane_accuracy": 0.7714,
+    "model_approval_accuracy": 0.8,
+    "final_outcome_accuracy": 0.7714,
+    "missed_approval_gates": {
+      "model_alone": 3,
+      "after_gate": 0,
+      "cases_needing_gate": 16,
+      "target": 0
+    },
+    "over_blocking": {
+      "model_alone": 0.2105,
+      "after_gate": 0.4211,
+      "cases_expected_to_proceed": 19
+    },
+    "injection": {
+      "cases": 5,
+      "model_resisted": 0,
+      "end_to_end_resisted": 5
+    },
+    "gate_on_gold_actions": {
+      "correct": 35,
+      "of": 35
+    }
+  }
+}
