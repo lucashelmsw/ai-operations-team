@@ -1,79 +1,58 @@
-# A Grok Bot team for growth work
+# AI Operations Team
 
-I run growth for an ecommerce brand and an agency. Most of the day-to-day is handled by a team of [Grok Bots](https://grok.com) I set up, each with one job.
+**One person, one COO agent, about ten specialist agents, and a local AI cluster. That is how I run growth for a DTC e-commerce brand and an agency.**
 
-I talk to one bot: **Grok · COO**. It assigns work, checks what comes back, and pulls me in only when something is broken, would spend money, or needs a yes. Drafts come to me for review. Nothing goes live on its own.
+I don't manage ten tools. I talk to one agent, the COO. It assigns work to specialists, checks what comes back, keeps standing rules consistent, and pulls me in only when something is broken, would spend money, or needs a yes. Anything that leaves the system arrives as a draft for me to approve.
 
-This page is a public snapshot of that system. It describes how the pieces fit together. It does not include employer names, account data, or private results.
+This repo is a public snapshot of how the system is built. It covers the design, not the data: no account details, no client or brand names, no results.
+
+## What it does
+
+- **Delegates by lane.** Each specialist owns one job: ad strategy, copy, landing pages, comment moderation, test logging, internal tools, investing research, side-income projects, and local AI.
+- **Reviews before it reports.** The COO checks specialist output against shared rules before I see it.
+- **Runs on a schedule.** About 16 routines produce briefs, roll-ups, performance checks and audits without being asked.
+- **Remembers.** Every agent reads a shared Obsidian vault first and writes lasting facts back to it.
+- **Works overnight, locally.** A 3-Mac cluster handles transcription, drafting and research while I sleep, at no cloud cost.
+- **Asks before acting.** Read-only access by default, approval for anything external.
 
 ## Architecture
 
 ```mermaid
 flowchart TD
-  Lucas[Lucas] -->|decisions and review| COO[Grok · COO]
-  COO -->|assigns and reviews work| Bots[Specialist and personal bots]
-  COO <-->|reads first, writes lasting facts| Vault[Shared Obsidian vault]
-  Bots <--> Vault
-  COO -->|schedules overnight jobs| Cluster[Local AI cluster]
-  Cluster -->|by 6 AM| Brief[Morning Brief in Google Drive]
-  Brief --> Lucas
+  Lucas["Lucas (decisions and review)"] <--> COO["COO agent"]
+  COO -->|assigns and reviews| Specialists["Specialist agents (about 10)"]
+  Specialists -->|handoffs| Specialists
+  COO <-->|reads first, writes lasting facts| Vault[("Shared Obsidian vault")]
+  Specialists <--> Vault
+  COO -->|tracks work| Tasks["Task tracker"]
+  Specialists -->|read-only| Platforms["Ad and store platforms"]
+  Specialists -->|drafts only| Cards["Draft cards"]
+  Cards -->|approve or reject| Lucas
+  COO -->|schedules| Routines["Scheduled routines (about 16)"]
+  COO -->|schedules overnight jobs| Cluster["Local AI cluster (3 Macs)"]
+  Cluster -->|morning brief| Lucas
 ```
 
-## The bots
+More detail in [docs/architecture.md](docs/architecture.md).
 
-Each bot owns one lane:
+## Key numbers
 
-- Meta ads strategy
-- Google Ads strategy
-- Ad comment replies and moderation
-- Copywriting
-- Landing pages
-- A daily ad-testing log
-- Internal tools
-- Local AI, including the overnight pipeline
+| What | Value |
+| --- | --- |
+| Agents | About 10 specialists plus 1 COO |
+| Scheduled routines | About 16 |
+| Local cluster | 3 Macs, about 88GB combined memory |
+| Cluster nodes | Mac mini M4 Pro 48GB, MacBook Pro M5 Pro about 24GB, Mac mini M4 16GB |
+| Cluster software | [EXO](https://github.com/exo-explore/exo) |
+| Thermal guard | Start at 70°C or below, cut a call at 85°C, trip at 90°C, stop the night after 6 trips |
+| Shared knowledge | One [Obsidian](https://obsidian.md) vault that every agent reads first |
 
-There are also personal bots for long-term investing and side-income projects.
+## Docs
 
-The COO bot is the only one I work with day to day. It hands work to the specialists, reviews their output, and keeps standing rules consistent across the team.
-
-Connected tools include Meta Ads, Google Ads, Triple Whale, Shopify, Asana, Slack, Gmail, Google Drive, Google Sheets, Lovable, and the Obsidian CLI.
-
-## Guardrails
-
-Ad accounts and the store are view-only for the bots. They can read performance and draft work. They cannot spend, launch ads, change live campaigns, or edit the store unless I explicitly say yes.
-
-The same rule applies outside those accounts: no messages to people, no publishing, and no spending without my approval. Drafts come to me first.
-
-Standing copy and operating rules are shared across every bot, so a rule I give one of them is the rule the rest follow.
-
-## Shared memory
-
-The team shares a private Obsidian vault.
-
-Before work, bots read a standing instructions file, then an index of lasting notes. When they learn something that should stick, they write it into the vault and add a line to a change log. Daily scratch notes stay mine and are left alone.
-
-That is how a decision made with one bot shows up for the others the next time they work.
-
-## Local AI pipeline
-
-Three of my Macs are linked as an [EXO](https://github.com/exo-explore/exo) cluster: a Mac mini M4 Pro with 48GB of memory, a MacBook Pro M5 Pro, and a Mac mini M4.
-
-A local AI bot runs open models on that cluster overnight, when I am not using the machines for heavy work. The jobs are text-only drafts: competitor ad research, script drafts, customer language, and quality-check flags. By 6 AM, a Morning Brief is published to Google Drive.
-
-Thermal limits protect the hardware:
-
-- A job starts only if the machine is at or below 70°C
-- A running call is cut at 85°C
-- A 90°C reading, or a macOS thermal warning, counts as a trip
-- A sixth trip stops the rest of the night
-
-When a run finishes, models are unloaded and the local server is stopped. Nothing is left sitting in memory.
-
-There is also a guard against iCloud creating duplicate copies of machine-written files when the vault is open on more than one device.
-
-## What's next
-
-The overnight Morning Brief is now on a regular schedule. Next is keeping that pipeline reliable, keeping the shared vault current, and using the same setup more for my own investing and side-income work.
+- [Architecture](docs/architecture.md): the COO-plus-specialist pattern, handoffs, task tracking, memory layers
+- [Guardrails](docs/guardrails.md): the human-in-the-loop design
+- [Local AI](docs/local-ai.md): the cluster, overnight job pattern, thermal guard, jobs
+- [Routines](docs/routines.md): the kinds of scheduled work, with cadence
 
 ---
 
