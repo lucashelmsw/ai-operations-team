@@ -1,0 +1,51 @@
+# Example config for overnight-runner. Paths use ~ so they work on any Mac.
+settings:
+  summary_dir: ~/overnight/summaries
+  log_format: text          # text | json
+  thermal_source: auto      # auto | powermetrics | pmset
+  max_cut_retries: 1        # re-try an input once after a thermal cut and cool-down
+
+  thermal:
+    start_max_c: 70         # start a job only at or below this
+    cut_c: 85               # cancel the in-flight call at or above this
+    trip_c: 90              # count a trip at or above this (or on an OS thermal warning)
+    max_trips: 6            # stop the night after this many trips
+    poll_seconds: 30        # re-check interval while waiting to cool down
+    max_wait_seconds: 3600  # give up waiting after this long
+
+  server:                   # any OpenAI-compatible local server; defaults are LM Studio's CLI
+    base_url: http://localhost:1234/v1
+    server_start: [lms, server, start]
+    load: [lms, load, "{model}"]
+    unload: [lms, unload, --all]
+    server_stop: [lms, server, stop]
+
+  retry:
+    max_attempts: 4         # transient errors (connection, timeout, 5xx)
+    max_rate_limits: 3      # give up on a job after this many 429s
+    base_delay_seconds: 2
+    max_delay_seconds: 60
+
+jobs:
+  # Whisper CLI transcription. No LLM is loaded for this job.
+  - name: transcribe
+    type: transcribe
+    model: ~/models/ggml-base.en.bin
+    input_glob: ~/overnight/inbox/*.mp4
+    output_dir: ~/overnight/transcripts
+    whisper_cmd: ["whisper-cli", "-m", "{model}", "-f", "{input}", "-otxt", "-of", "{output_stem}"]
+
+  # One prompt per input file, sent to the local server.
+  - name: draft
+    type: draft
+    model: my-local-model
+    input_glob: ~/overnight/transcripts/*.txt
+    output_dir: ~/overnight/drafts
+    system_prompt: You are a concise writing assistant.
+    prompt_template: |
+      Summarize the following text in five bullet points, then suggest
+      three possible titles.
+
+      File: {filename}
+
+      {content}
