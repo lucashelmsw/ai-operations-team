@@ -54,6 +54,10 @@ More detail in [docs/architecture.md](docs/architecture.md).
 - [Local AI](docs/local-ai.md): the cluster, overnight job pattern, thermal guard, jobs
 - [Routines](docs/routines.md): the kinds of scheduled work, with cadence
 
+## Code
+
+- [overnight-runner](tools/overnight-runner/): open-source Python tool that runs local-LLM jobs overnight on Apple Silicon, with a thermal guard and guaranteed model cleanup. Tests included.
+
 ---
 
 Lucas Helms · [GitHub](https://github.com/lucashelmsw) · [X](https://x.com/acosmicpatriot)
